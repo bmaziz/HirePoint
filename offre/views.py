@@ -49,3 +49,24 @@ def creer_offre_view(request):
         {'form': form}
     )
 
+
+@login_required
+def mes_offres_view(request):
+    if not request.user.is_entreprise:
+        raise PermissionDenied("Seules les entreprises peuvent consulter leurs offres.")
+
+    entreprise = getattr(request.user, 'entreprise', None)
+
+    if entreprise is None:
+        messages.error(request, "Votre profil entreprise n'est pas configuré.")
+        return redirect('dashboard')
+
+    offres = Offre.objects.filter(
+        entreprise=entreprise
+    ).order_by('-datePublication')
+
+    return render(request, 'offre/mes_offres.html', {
+        'offres': offres,
+    })
+
+
