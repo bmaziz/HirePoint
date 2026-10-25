@@ -1,12 +1,11 @@
-
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-
 from offre.models import Offre
-
 from .forms import OffreForm
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
 
 
 @login_required
@@ -69,4 +68,60 @@ def mes_offres_view(request):
         'offres': offres,
     })
 
+
+@login_required
+def modifier_offre_view(request, offre_id):
+    if not request.user.is_entreprise:
+        raise PermissionDenied
+
+    entreprise = getattr(request.user, 'entreprise', None)
+
+    if entreprise is None:
+        messages.error(request, "Votre profil entreprise n'est pas configuré.")
+        return redirect('dashboard')
+
+    offre = get_object_or_404(
+        Offre,
+        pk=offre_id,
+        entreprise=entreprise
+    )
+
+    if request.method == 'POST':
+        form = OffreForm(request.POST, instance=offre)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "L'offre a été modifiée avec succès.")
+            return redirect('mes_offres')
+    else:
+        form = OffreForm(instance=offre)
+
+    return render(request, 'offre/creer_offre.html', {
+        'form': form,
+        'mode_modification': True,
+    })
+
+
+@login_required
+@require_POST
+def supprimer_offre_view(request, offre_id):
+    if not request.user.is_entreprise:
+        raise PermissionDenied
+
+    entreprise = getattr(request.user, 'entreprise', None)
+
+    if entreprise is None:
+        messages.error(request, "Votre profil entreprise n'est pas configuré.")
+        return redirect('dashboard')
+
+    offre = get_object_or_404(
+        Offre,
+        pk=offre_id,
+        entreprise=entreprise
+    )
+
+    offre.delete()
+    messages.success(request, "L'offre a été supprimée avec succès.")
+
+    return redirect('mes_offres')
 

@@ -24,6 +24,7 @@
 
         {% if offres %}
             <div class="dashboard-grid">
+                
                 {% for offre in offres %}
                     <div class="card">
                         <h3>{{ offre.titre }}</h3>
@@ -59,8 +60,28 @@
                         </p>
 
                         <p>{{ offre.description|truncatewords:30 }}</p>
+
+                        <!-- Actions de l'offre -->
+                        <div style="display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap;">
+                            <a href="{% url 'modifier_offre' offre.id %}"
+                            class="btn btn-primary">
+                                <i class="fa-solid fa-pen"></i>
+                                Modifier l'offre
+                            </a>
+
+                            <form method="post"
+                                action="{% url 'supprimer_offre' offre.id %}"
+                                onsubmit="return confirm('Voulez-vous vraiment supprimer cette offre ? Cette action est irréversible.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Supprimer l'offre
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 {% endfor %}
+
             </div>
         {% else %}
             <p>Vous n'avez pas encore créé d'offres.</p>

@@ -7,7 +7,13 @@
 <div class="dashboard-container">
     <div class="card">
         <div class="card-header">
-            <h1 class="card-title">Créer une offre d'emploi</h1>
+            <h1 class="card-title">
+                {% if mode_modification %}
+                    Modifier une offre d'emploi
+                {% else %}
+                    Créer une offre d'emploi
+                {% endif %}
+            </h1>
             <p class="card-subtitle">
                 Renseignez les informations du poste proposé.
             </p>
@@ -42,11 +48,14 @@
             {% endfor %}
 
             <button type="submit" class="btn btn-primary">
-                Créer l'offre
+                {% if mode_modification %}
+                    Enregistrer les modifications
+                {% else %}
+                    Créer l'offre
+                {% endif %}
             </button>
 
-            <a href="{% url 'dashboard' %}"
-               class="btn btn-secondary">
+            <a href="{% url 'mes_offres' %}" class="btn btn-secondary">
                 Annuler
             </a>
         </form>
