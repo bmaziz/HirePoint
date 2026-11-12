@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Formations - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--accent-purple);"></i> Mes Formations
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Retrouvez vos sessions d'apprentissage et suivez la validation de vos inscriptions.
+            </p>
+        </div>
+        <a href="{% url 'formation:liste' %}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-book-open"></i> Parcourir le catalogue des formations
+        </a>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+        {% if inscriptions %}
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Formation</th>
+                        <th>Formateur</th>
+                        <th>Période & Durée</th>
+                        <th>Date d'inscription</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in inscriptions %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'formation:detail' i.formation.pk %}" style="font-weight: 700; color: var(--primary);">
+                                {{ i.formation.titre }}
+                            </a>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                {{ i.formation.domaine }} &bull; {{ i.formation.niveau }} &bull; {{ i.formation.lieu }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">{{ i.formation.formateur.prenom }} {{ i.formation.formateur.nom }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ i.formation.formateur.specialite }}</div>
+                        </td>
+                        <td>
+                            <div>{{ i.formation.duree }} heures</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Du {{ i.formation.dateDebut|date:"d/m/Y" }} au {{ i.formation.dateFin|date:"d/m/Y" }}</div>
+                        </td>
+                        <td>{{ i.dateInscription|date:"d F Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if i.statut == 'CONFIRMEE' %}badge-status-accepted
+                                {% elif i.statut == 'TERMINEE' %}badge-candidat
+                                {% elif i.statut == 'REFUSEE' or i.statut == 'ANNULEE' %}badge-status-refused
+                                {% else %}badge-status-waiting{% endif %}">
+                                {{ i.statut }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'formation:detail' i.formation.pk %}" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-eye"></i> Détails
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-graduation-cap empty-state-icon"></i>
+            <p class="empty-state-text">Vous n'êtes actuellement inscrit à aucune formation.</p>
+            <a href="{% url 'formation:liste' %}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-magnifying-glass"></i> Découvrir les programmes disponibles
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

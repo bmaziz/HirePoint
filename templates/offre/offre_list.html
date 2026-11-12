@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Offres d'emploi & Recrutement - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <!-- En-tête -->
+    <div style="text-align: center; max-width: 750px; margin: 0 auto 2rem auto;">
+        <span class="badge badge-entreprise" style="margin-bottom: 0.5rem;">Opportunités Professionnelles</span>
+        <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main);">
+            Trouvez votre prochain défi
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1rem;">
+            Explorez les postes proposés par nos entreprises partenaires et candidatez directement en un clic avec votre CV.
+        </p>
+    </div>
+
+    <!-- Barre de recherche et filtres avancés -->
+    <div class="card" style="margin-bottom: 2rem; padding: 1.5rem; background: #ffffff; border: 1px solid var(--border-color);">
+        <form method="GET" action="{% url 'offre:liste' %}">
+            <div style="display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
+                <!-- Recherche mot-clé -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-magnifying-glass"></i> Mots-clés</label>
+                    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Titre, techno, entreprise...">
+                </div>
+
+                <!-- Localisation -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-location-dot"></i> Ville / Région</label>
+                    <input type="text" name="localisation" value="{{ localisation }}" class="form-control" placeholder="Ex: Paris, Lyon...">
+                </div>
+
+                <!-- Type de contrat -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-file-contract"></i> Contrat</label>
+                    <select name="type_contrat" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="CDI" {% if type_contrat == 'CDI' %}selected{% endif %}>CDI</option>
+                        <option value="CDD" {% if type_contrat == 'CDD' %}selected{% endif %}>CDD</option>
+                        <option value="Stage" {% if type_contrat == 'Stage' %}selected{% endif %}>Stage</option>
+                        <option value="Alternance" {% if type_contrat == 'Alternance' %}selected{% endif %}>Alternance</option>
+                        <option value="Freelance" {% if type_contrat == 'Freelance' %}selected{% endif %}>Freelance</option>
+                    </select>
+                </div>
+
+                <!-- Niveau d'expérience -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-user-clock"></i> Expérience</label>
+                    <select name="niveau" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="Junior" {% if 'Junior' in niveau %}selected{% endif %}>Junior (0-2 ans)</option>
+                        <option value="Intermédiaire" {% if 'Intermédiaire' in niveau %}selected{% endif %}>Intermédiaire (2-5 ans)</option>
+                        <option value="Senior" {% if 'Senior' in niveau %}selected{% endif %}>Senior (5+ ans)</option>
+                    </select>
+                </div>
+
+                <!-- Compétence -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-tags"></i> Compétence</label>
+                    <select name="competence" class="form-control">
+                        <option value="">Toutes</option>
+                        {% for comp in all_competences %}
+                        <option value="{{ comp.id }}" {% if competence_id == comp.id|stringformat:"s" %}selected{% endif %}>{{ comp.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Bouton Filtrer -->
+                <div>
+                    <button type="submit" class="btn btn-primary" style="height: 42px; width: 100%;">
+                        <i class="fa-solid fa-filter"></i> Filtrer
+                    </button>
+                </div>
+            </div>
+
+            {% if q or localisation or type_contrat or niveau or competence_id %}
+            <div style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Filtres actifs :</span>
+                <a href="{% url 'offre:liste' %}" class="btn btn-ghost btn-sm" style="color: #dc2626; font-size: 0.8rem;">
+                    <i class="fa-solid fa-xmark"></i> Réinitialiser les filtres
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Compteur de résultats -->
+    <div style="margin-bottom: 1.25rem; font-size: 0.95rem; color: var(--text-muted); font-weight: 600;">
+        <i class="fa-solid fa-briefcase" style="color: var(--primary);"></i> {{ total_count }} offre{{ total_count|pluralize }} d'emploi disponible{{ total_count|pluralize }}
+    </div>
+
+    <!-- Liste des offres -->
+    {% if offres %}
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for offre in offres %}
+        <div class="card" style="padding: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                <div style="flex: 1; min-width: 280px;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                        <span class="badge badge-entreprise" style="font-size: 0.75rem;">
+                            {{ offre.typeContrat }}
+                        </span>
+                        <span class="badge" style="background: #f1f5f9; color: var(--text-muted); font-size: 0.75rem;">
+                            <i class="fa-solid fa-location-dot"></i> {{ offre.localisation }}
+                        </span>
+                        <span class="badge" style="background: #f1f5f9; color: var(--text-muted); font-size: 0.75rem;">
+                            <i class="fa-solid fa-briefcase"></i> {{ offre.niveauExperience }}
+                        </span>
+                        {% if offre.salaire %}
+                        <span class="badge" style="background: #ecfdf5; color: #047857; font-size: 0.75rem;">
+                            <i class="fa-solid fa-euro-sign"></i> {{ offre.salaire|floatformat:0 }} € / an
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.35rem;">
+                        <a href="{% url 'offre:detail' offre.pk %}" style="color: var(--text-main);">
+                            {{ offre.titre }}
+                        </a>
+                    </h2>
+
+                    <div style="font-weight: 600; color: var(--primary); font-size: 0.95rem; margin-bottom: 0.75rem;">
+                        <i class="fa-regular fa-building"></i> {{ offre.entreprise.nomEntreprise }}
+                    </div>
+
+                    <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 1rem;">
+                        {{ offre.description|truncatewords:35 }}
+                    </p>
+
+                    <!-- Badges compétences -->
+                    {% if offre.competences.all %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                        {% for comp in offre.competences.all %}
+                        <span class="badge" style="background: #eef2ff; color: var(--primary); font-size: 0.78rem;">
+                            {{ comp.nom }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 1rem;">
+                    <span style="font-size: 0.8rem; color: var(--text-light);">
+                        Publiée le {{ offre.datePublication|date:"d/m/Y" }}
+                    </span>
+                    <a href="{% url 'offre:detail' offre.pk %}" class="btn btn-primary">
+                        Voir l'offre <i class="fa-solid fa-arrow-right" style="font-size: 0.8rem;"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <i class="fa-solid fa-magnifying-glass empty-state-icon"></i>
+            <p class="empty-state-text">Aucune offre d'emploi ne correspond à vos critères de recherche.</p>
+            <a href="{% url 'offre:liste' %}" class="btn btn-secondary btn-sm">
+                Voir toutes les offres disponibles
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

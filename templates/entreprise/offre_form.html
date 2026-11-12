@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-medium" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'entreprise:mes_offres' %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Retour à mes offres
+        </a>
+    </div>
+
+    <div class="card">
+        <h1 class="card-title" style="font-size: 1.6rem; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-file-pen" style="color: var(--primary);"></i> {{ title }}
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+            Renseignez les critères et compétences attendues pour attirer les profils qualifiés.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="id_titre" class="form-label">Titre du poste *</label>
+                {{ form.titre }}
+                {% if form.titre.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.titre.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-group">
+                    <label for="id_typeContrat" class="form-label">Type de contrat *</label>
+                    {{ form.typeContrat }}
+                </div>
+                <div class="form-group">
+                    <label for="id_localisation" class="form-label">Localisation *</label>
+                    {{ form.localisation }}
+                </div>
+                <div class="form-group">
+                    <label for="id_niveauExperience" class="form-label">Niveau d'expérience *</label>
+                    {{ form.niveauExperience }}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-group">
+                    <label for="id_salaire" class="form-label">Rémunération annuelle brute (€)</label>
+                    {{ form.salaire }}
+                </div>
+                <div class="form-group">
+                    <label for="id_dateExpiration" class="form-label">Date limite de candidature *</label>
+                    {{ form.dateExpiration }}
+                </div>
+                <div class="form-group">
+                    <label for="id_statut" class="form-label">Statut de l'offre *</label>
+                    {{ form.statut }}
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="id_competences" class="form-label">Compétences et technologies requises</label>
+                {{ form.competences }}
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                    Maintenez la touche Ctrl (ou Cmd) pour sélectionner plusieurs compétences.
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="id_description" class="form-label">Description détaillée du poste & missions *</label>
+                {{ form.description }}
+                {% if form.description.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{% url 'entreprise:mes_offres' %}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fa-solid fa-check"></i> {{ button_text }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Candidatures - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-paper-plane" style="color: var(--primary);"></i> Mes Candidatures
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Suivez en temps réel les réponses apportées par les entreprises à vos postulations.
+            </p>
+        </div>
+        <a href="{% url 'offre:liste' %}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-magnifying-glass"></i> Explorer les offres d'emploi
+        </a>
+    </div>
+
+    <!-- Filtres rapides par statut -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <a href="{% url 'candidat:mes_candidatures' %}" class="badge {% if not statut_filter %}badge-candidat{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            Toutes
+        </a>
+        <a href="{% url 'candidat:mes_candidatures' %}?statut=EN+ATTENTE" class="badge {% if statut_filter == 'EN ATTENTE' %}badge-status-waiting{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            <i class="fa-regular fa-clock"></i> En attente
+        </a>
+        <a href="{% url 'candidat:mes_candidatures' %}?statut=ACCEPTEE" class="badge {% if statut_filter == 'ACCEPTEE' %}badge-status-accepted{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            <i class="fa-solid fa-check"></i> Acceptées
+        </a>
+        <a href="{% url 'candidat:mes_candidatures' %}?statut=REFUSEE" class="badge {% if statut_filter == 'REFUSEE' %}badge-status-refused{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            <i class="fa-solid fa-xmark"></i> Refusées
+        </a>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+        {% if candidatures %}
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Offre d'emploi</th>
+                        <th>Entreprise</th>
+                        <th>Date de candidature</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in candidatures %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'offre:detail' c.offre.pk %}" style="font-weight: 700; color: var(--primary);">
+                                {{ c.offre.titre }}
+                            </a>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                {{ c.offre.localisation }} &bull; {{ c.offre.typeContrat }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">{{ c.offre.entreprise.nomEntreprise }}</div>
+                            {% if c.offre.entreprise.siteWeb %}
+                            <a href="{{ c.offre.entreprise.siteWeb }}" target="_blank" style="font-size: 0.8rem; color: var(--text-muted);">
+                                <i class="fa-solid fa-link"></i> Site web
+                            </a>
+                            {% endif %}
+                        </td>
+                        <td>{{ c.dateCandidature|date:"d F Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if c.statut == 'ACCEPTEE' %}badge-status-accepted
+                                {% elif c.statut == 'REFUSEE' %}badge-status-refused
+                                {% else %}badge-status-waiting{% endif %}">
+                                {{ c.get_statut_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <a href="{% url 'offre:detail' c.offre.pk %}" class="btn btn-secondary btn-sm" title="Voir l'offre">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                {% if c.statut == 'EN ATTENTE' %}
+                                <form method="POST" action="{% url 'candidat:candidature_annuler' c.pk %}" onsubmit="return confirm('Voulez-vous retirer cette candidature ?');" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary btn-sm" title="Annuler ma candidature" style="color: #dc2626; border-color: #fecaca;">
+                                        <i class="fa-solid fa-xmark"></i> Retirer
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-paper-plane empty-state-icon"></i>
+            <p class="empty-state-text">Vous n'avez envoyé aucune candidature pour le moment.</p>
+            <a href="{% url 'offre:liste' %}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-briefcase"></i> Découvrir les offres disponibles
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

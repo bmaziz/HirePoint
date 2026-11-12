@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Postuler : {{ offre.titre }} - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'offre:detail' offre.pk %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Retour à l'offre
+        </a>
+    </div>
+
+    <div class="card">
+        <div style="margin-bottom: 1.5rem;">
+            <span class="badge badge-entreprise">{{ offre.typeContrat }} &bull; {{ offre.localisation }}</span>
+            <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-top: 0.5rem; margin-bottom: 0.25rem;">
+                Postuler pour « {{ offre.titre }} »
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Entreprise : <strong>{{ offre.entreprise.nomEntreprise }}</strong>
+            </p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Sélection du CV -->
+            <div style="margin-bottom: 1.5rem; padding: 1.25rem; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                <label class="form-label" style="font-weight: 700; margin-bottom: 0.5rem;">
+                    <i class="fa-solid fa-file-pdf" style="color: var(--accent-rose);"></i> Curriculum Vitae (PDF) *
+                </label>
+
+                {% if cv_existant and cv_existant.fichier %}
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding: 0.75rem 1rem; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-sm);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem; color: #065f46;">Votre CV de profil sera utilisé</div>
+                            <div style="font-size: 0.8rem; color: #047857;">{{ cv_existant.fichier.name }}</div>
+                        </div>
+                    </div>
+                    <a href="{{ cv_existant.fichier.url }}" target="_blank" class="btn btn-ghost btn-sm" style="color: #065f46; font-size: 0.8rem;">
+                        <i class="fa-solid fa-eye"></i> Vérifier
+                    </a>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                    Vous pouvez également joindre un CV spécifique adapté à ce poste ci-dessous :
+                </p>
+                {% else %}
+                <div class="alert alert-warning" style="margin-bottom: 1rem; font-size: 0.9rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Vous n'avez pas encore de CV enregistré dans votre profil. Vous devez téléverser un fichier PDF.
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="id_nouveau_cv" class="form-label" style="font-size: 0.85rem;">
+                        {% if cv_existant %}Remplacer pour cette candidature par un autre PDF :{% else %}Téléverser votre CV (PDF obligatoire) :{% endif %}
+                    </label>
+                    {{ form.nouveau_cv }}
+                    {% if form.nouveau_cv.errors %}
+                        <div style="color: #dc2626; font-size: 0.85rem; margin-top: 0.25rem;">
+                            {{ form.nouveau_cv.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Lettre de motivation -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="id_lettreMotivation" class="form-label">
+                    <i class="fa-solid fa-envelope-open-text" style="color: var(--primary);"></i> Lettre de motivation / Message d'accompagnement
+                </label>
+                {{ form.lettreMotivation }}
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+                    Expliquez vos atouts clés et votre intérêt spécifique pour cette opportunité.
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{% url 'offre:detail' offre.pk %}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fa-solid fa-paper-plane"></i> Envoyer ma candidature
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

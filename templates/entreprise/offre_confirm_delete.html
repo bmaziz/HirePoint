@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer l'offre - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="padding-top: 2rem; padding-bottom: 2.5rem;">
+    <div class="card" style="text-align: center; padding: 2.5rem 2rem;">
+        <div style="width: 64px; height: 64px; border-radius: var(--radius-full); background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem auto;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+            Confirmer la suppression
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+            Êtes-vous certain de vouloir supprimer l'offre d'emploi :<br>
+            <strong>« {{ offre.titre }} »</strong> ?<br>
+            Cette action est irréversible et supprimera également les candidatures associées.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'entreprise:mes_offres' %}" class="btn btn-secondary">
+                    Annuler
+                </a>
+                <button type="submit" class="btn btn-primary" style="background: #dc2626; border-color: #dc2626;">
+                    <i class="fa-solid fa-trash"></i> Confirmer la suppression
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

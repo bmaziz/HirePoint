@@ -1,0 +1,21 @@
+==========================================================
+               ATTESTATION DE CERTIFICATION HIREPOINT     
+==========================================================
+
+Référence Unique : CERT-2026-5877F302
+Date d'émission   : 2026-11-12
+
+Délivré à        : Julien Martin
+Email Apprenant  : candidat1@email.fr
+
+Formation validée: Maîtriser Django Avancé
+Domaine          : Développement Web
+Niveau           : Intermédiaire
+Volume horaire   : 40 heures
+
+Formateur agréé  : Marc Dupont
+Spécialité       : Django & Architecture Web
+
+Cette attestation confirme que l'apprenant a suivi et validé avec succès
+l'ensemble des modules pratiques et évaluations du programme.
+==========================================================

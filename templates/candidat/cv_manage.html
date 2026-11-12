@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon CV Numérique - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-medium" style="padding-top: 1rem; padding-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-file-pdf" style="color: var(--accent-rose);"></i> Mon CV Numérique
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Ajoutez, consultez ou remplacez votre CV au format PDF utilisé lors de vos postulations.
+            </p>
+        </div>
+        <a href="{% url 'profile' %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Retour au profil
+        </a>
+    </div>
+
+    <!-- État actuel du CV -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2 class="card-title" style="font-size: 1.2rem; margin-bottom: 1rem;">
+            <i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary);"></i> Fichier CV Actuel
+        </h2>
+
+        {% if cv and cv.fichier %}
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 1.25rem; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-lg); flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #ffe4e6; color: #e11d48; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem;">{{ cv.fichier.name }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">
+                            Déposé le {{ cv.dateCreation|date:"d F Y" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <a href="{{ cv.fichier.url }}" target="_blank" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-eye"></i> Consulter le CV
+                    </a>
+                    <form method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement votre CV ?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <button type="submit" class="btn btn-secondary btn-sm" style="color: #dc2626; border-color: #fecaca; background: #fff5f5;">
+                            <i class="fa-solid fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <i class="fa-solid fa-file-circle-xmark empty-state-icon" style="color: var(--text-light);"></i>
+                <p class="empty-state-text">Vous n'avez pas encore déposé de CV au format PDF.</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Un CV à jour augmente considérablement vos chances d'être retenu par les recruteurs.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Formulaire d'upload / remplacement -->
+    <div class="card">
+        <h2 class="card-title" style="font-size: 1.2rem; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-upload" style="color: var(--primary);"></i>
+            {% if cv and cv.fichier %}Remplacer mon CV{% else %}Téléverser mon CV{% endif %}
+        </h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+            Formats acceptés : <strong>PDF exclusivement</strong> (taille maximale : 10 Mo).
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="id_fichier" class="form-label">Sélectionner un fichier PDF</label>
+                {{ form.fichier }}
+                {% if form.fichier.errors %}
+                    <div style="color: #dc2626; font-size: 0.85rem; margin-top: 0.35rem;">
+                        {{ form.fichier.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{% url 'profile' %}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Enregistrer le CV
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

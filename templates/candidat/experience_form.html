@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="padding-top: 1rem; padding-bottom: 2rem;">
+    <div class="card">
+        <h1 class="card-title" style="font-size: 1.4rem; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-briefcase" style="color: var(--primary);"></i> {{ title }}
+        </h1>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+            Renseignez votre expérience professionnelle, poste occupé et missions.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="id_poste" class="form-label">Poste / Intitulé de mission *</label>
+                {{ form.poste }}
+                {% if form.poste.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.poste.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="id_entreprise" class="form-label">Entreprise / Organisation *</label>
+                {{ form.entreprise }}
+                {% if form.entreprise.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.entreprise.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-group">
+                    <label for="id_dateDebut" class="form-label">Date de début *</label>
+                    {{ form.dateDebut }}
+                    {% if form.dateDebut.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.dateDebut.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_dateFin" class="form-label">Date de fin (optionnelle)</label>
+                    {{ form.dateFin }}
+                    {% if form.dateFin.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.dateFin.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="id_description" class="form-label">Description des responsabilités et réalisations *</label>
+                {{ form.description }}
+                {% if form.description.errors %}<div style="color: #dc2626; font-size: 0.85rem;">{{ form.description.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{% url 'profile' %}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-check"></i> Enregistrer l'expérience
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

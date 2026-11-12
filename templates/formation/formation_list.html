@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Formations Professionnelles & Certifiantes - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <!-- En-tête -->
+    <div style="text-align: center; max-width: 750px; margin: 0 auto 2rem auto;">
+        <span class="badge badge-formateur" style="margin-bottom: 0.5rem;">Développement des Compétences</span>
+        <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main);">
+            Formations Certifiantes
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1rem;">
+            Apprenez auprès de formateurs experts du secteur et obtenez des certifications officielles valorisables auprès des recruteurs.
+        </p>
+    </div>
+
+    <!-- Barre de recherche et filtres -->
+    <div class="card" style="margin-bottom: 2rem; padding: 1.5rem; background: #ffffff; border: 1px solid var(--border-color);">
+        <form method="GET" action="{% url 'formation:liste' %}">
+            <div style="display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
+                <!-- Mot-clé -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-magnifying-glass"></i> Recherche</label>
+                    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Titre, formateur, compétences...">
+                </div>
+
+                <!-- Domaine -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-layer-group"></i> Domaine</label>
+                    <select name="domaine" class="form-control">
+                        <option value="">Tous les domaines</option>
+                        {% for d in domaines_disponibles %}
+                        <option value="{{ d }}" {% if selected_domaine == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Niveau -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-signal"></i> Niveau</label>
+                    <select name="niveau" class="form-control">
+                        <option value="">Tous les niveaux</option>
+                        <option value="Débutant" {% if 'Débutant' in selected_niveau %}selected{% endif %}>Débutant</option>
+                        <option value="Intermédiaire" {% if 'Intermédiaire' in selected_niveau %}selected{% endif %}>Intermédiaire</option>
+                        <option value="Avancé" {% if 'Avancé' in selected_niveau %}selected{% endif %}>Avancé</option>
+                    </select>
+                </div>
+
+                <!-- Mode / Lieu -->
+                <div class="form-group">
+                    <label class="form-label" style="font-size: 0.8rem;"><i class="fa-solid fa-laptop"></i> Format</label>
+                    <input type="text" name="lieu" value="{{ selected_lieu }}" class="form-control" placeholder="Ex: En ligne, Paris...">
+                </div>
+
+                <!-- Bouton -->
+                <div>
+                    <button type="submit" class="btn btn-primary" style="height: 42px; width: 100%;">
+                        <i class="fa-solid fa-filter"></i> Filtrer
+                    </button>
+                </div>
+            </div>
+
+            {% if q or selected_domaine or selected_niveau or selected_lieu %}
+            <div style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Filtres actifs :</span>
+                <a href="{% url 'formation:liste' %}" class="btn btn-ghost btn-sm" style="color: #dc2626; font-size: 0.8rem;">
+                    <i class="fa-solid fa-xmark"></i> Réinitialiser les filtres
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Compteur -->
+    <div style="margin-bottom: 1.25rem; font-size: 0.95rem; color: var(--text-muted); font-weight: 600;">
+        <i class="fa-solid fa-graduation-cap" style="color: var(--accent-purple);"></i> {{ total_count }} formation{{ total_count|pluralize }} disponible{{ total_count|pluralize }}
+    </div>
+
+    <!-- Grille des formations -->
+    {% if formations %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+        {% for f in formations %}
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--accent-purple); padding: 1.5rem;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <span class="badge badge-formateur" style="font-size: 0.75rem;">
+                        {{ f.domaine }}
+                    </span>
+                    <span class="badge" style="background: #f1f5f9; color: var(--text-muted); font-size: 0.75rem;">
+                        {{ f.niveau }}
+                    </span>
+                </div>
+
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+                    <a href="{% url 'formation:detail' f.pk %}" style="color: var(--text-main);">
+                        {{ f.titre }}
+                    </a>
+                </h2>
+
+                <div style="font-size: 0.88rem; color: var(--primary); font-weight: 600; margin-bottom: 0.75rem;">
+                    <i class="fa-solid fa-chalkboard-user"></i> Par {{ f.formateur.prenom }} {{ f.formateur.nom }}
+                </div>
+
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 1rem;">
+                    {{ f.description|truncatewords:25 }}
+                </p>
+            </div>
+
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    <span><i class="fa-regular fa-clock"></i> {{ f.duree }} h</span>
+                    <span><i class="fa-regular fa-calendar"></i> Du {{ f.dateDebut|date:"d/m" }} au {{ f.dateFin|date:"d/m/Y" }}</span>
+                    <span>
+                        {% if f.est_complete %}
+                        <strong style="color: #dc2626;"><i class="fa-solid fa-ban"></i> Complet</strong>
+                        {% else %}
+                        <strong style="color: #059669;">{{ f.places_restantes }} place{{ f.places_restantes|pluralize }}</strong>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">
+                        <i class="fa-solid fa-location-dot"></i> {{ f.lieu|default:"En ligne" }}
+                    </span>
+                    <a href="{% url 'formation:detail' f.pk %}" class="btn btn-primary btn-sm">
+                        En savoir plus <i class="fa-solid fa-arrow-right" style="font-size: 0.75rem;"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <i class="fa-solid fa-graduation-cap empty-state-icon"></i>
+            <p class="empty-state-text">Aucune formation ne correspond à vos critères.</p>
+            <a href="{% url 'formation:liste' %}" class="btn btn-secondary btn-sm">Voir toutes les formations</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

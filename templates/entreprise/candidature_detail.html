@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Candidature de {{ candidat.prenom }} {{ candidat.nom }} - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-medium" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <a href="{% url 'entreprise:candidatures_recues' %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Toutes les candidatures reçues
+        </a>
+        <div>
+            <span class="badge 
+                {% if candidature.statut == 'ACCEPTEE' %}badge-status-accepted
+                {% elif candidature.statut == 'REFUSEE' %}badge-status-refused
+                {% else %}badge-status-waiting{% endif %}" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                Statut : {{ candidature.get_statut_display }}
+            </span>
+        </div>
+    </div>
+
+    <!-- En-tête Candidat -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1.25rem;">
+                <div class="dashboard-avatar" style="width: 72px; height: 72px; font-size: 1.8rem;">
+                    {{ candidat.username|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">
+                        {{ candidat.prenom }} {{ candidat.nom }}
+                    </h1>
+                    <div style="font-size: 0.92rem; color: var(--text-muted);">
+                        <i class="fa-regular fa-envelope"></i> {{ candidat.email }} &bull; 
+                        <i class="fa-solid fa-phone"></i> {{ candidat.telephone|default:"Non renseigné" }} &bull; 
+                        <i class="fa-solid fa-location-dot"></i> {{ candidat.adresse|default:"Non renseignée" }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Décision Entreprise -->
+            <div style="display: flex; gap: 0.75rem;">
+                {% if candidature.statut != 'ACCEPTEE' %}
+                <form method="POST" action="{% url 'entreprise:candidature_decision' candidature.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="decision" value="ACCEPTER">
+                    <button type="submit" class="btn btn-primary" style="background: #059669; border-color: #059669;">
+                        <i class="fa-solid fa-check"></i> Accepter la candidature
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if candidature.statut != 'REFUSEE' %}
+                <form method="POST" action="{% url 'entreprise:candidature_decision' candidature.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="decision" value="REFUSER">
+                    <button type="submit" class="btn btn-secondary" style="color: #dc2626; border-color: #fecaca; background: #fff5f5;">
+                        <i class="fa-solid fa-xmark"></i> Refuser
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <strong>Offre ciblée :</strong> <a href="{% url 'offre:detail' candidature.offre.pk %}" style="color: var(--primary);">{{ candidature.offre.titre }}</a>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">(Postulé le {{ candidature.dateCandidature|date:"d F Y" }})</span>
+            </div>
+            {% if cv_doc %}
+            <a href="{{ cv_doc.url }}" target="_blank" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-file-pdf"></i> Ouvrir le CV en PDF
+            </a>
+            {% else %}
+            <span style="font-size: 0.85rem; color: var(--text-light);">Aucun CV joint</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Lettre de motivation -->
+    {% if candidature.lettreMotivation %}
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-envelope-open-text" style="color: var(--primary);"></i> Lettre de motivation
+        </h2>
+        <div style="line-height: 1.7; color: var(--text-main); white-space: pre-line; font-size: 0.95rem; background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            {{ candidature.lettreMotivation }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Détails du profil candidat -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 1rem;">
+            <i class="fa-solid fa-id-card" style="color: var(--primary);"></i> Profil & Compétences du candidat
+        </h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+            {% if candidat.niveauEtude %}
+            <div class="profile-detail-item">
+                <div class="profile-detail-label">Niveau d'études</div>
+                <div class="profile-detail-value">{{ candidat.niveauEtude }}</div>
+            </div>
+            {% endif %}
+            {% if candidat.langues %}
+            <div class="profile-detail-item">
+                <div class="profile-detail-label">Langues maîtrisées</div>
+                <div class="profile-detail-value">{{ candidat.langues }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if candidat.bio %}
+        <div style="margin-bottom: 1.25rem;">
+            <div class="profile-detail-label">Présentation / Bio</div>
+            <p style="font-size: 0.92rem; color: var(--text-main); line-height: 1.6; margin-top: 0.25rem;">
+                {{ candidat.bio }}
+            </p>
+        </div>
+        {% endif %}
+
+        {% if candidat.competences.all %}
+        <div>
+            <div class="profile-detail-label" style="margin-bottom: 0.5rem;">Compétences validées</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                {% for comp in candidat.competences.all %}
+                <span class="badge" style="background: #eef2ff; color: var(--primary); font-size: 0.8rem;">
+                    <i class="fa-solid fa-check"></i> {{ comp.nom }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Expériences & Diplômes du candidat -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <!-- Expériences -->
+        <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">
+                <i class="fa-solid fa-briefcase" style="color: var(--primary);"></i> Expériences
+            </h3>
+            {% if candidat.experiences.all %}
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    {% for exp in candidat.experiences.all %}
+                    <div style="padding: 0.75rem; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                        <div style="font-weight: 700; font-size: 0.95rem;">{{ exp.poste }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            {{ exp.entreprise }} &bull; Du {{ exp.dateDebut|date:"m/Y" }} au {% if exp.dateFin %}{{ exp.dateFin|date:"m/Y" }}{% else %}Présent{% endif %}
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-main); margin-top: 0.4rem;">{{ exp.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Aucune expérience renseignée.</p>
+            {% endif %}
+        </div>
+
+        <!-- Diplômes -->
+        <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--accent-purple);"></i> Diplômes
+            </h3>
+            {% if candidat.diplomes.all %}
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    {% for dip in candidat.diplomes.all %}
+                    <div style="padding: 0.75rem; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                        <div style="font-weight: 700; font-size: 0.95rem;">{{ dip.titre }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            {{ dip.etablissement }} &bull; Obtenu le {{ dip.dateObtention|date:"d/m/Y" }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Aucun diplôme renseigné.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

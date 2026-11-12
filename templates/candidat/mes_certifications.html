@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Certifications - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-award" style="color: var(--accent-emerald);"></i> Mes Certifications Obtenues
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Consultez et téléchargez vos titres officiels et attestations de réussite validés par vos formateurs.
+            </p>
+        </div>
+        <a href="{% url 'profile' %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-user"></i> Mon Profil
+        </a>
+    </div>
+
+    {% if certifications %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        {% for cert in certifications %}
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--accent-emerald);">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div style="width: 48px; height: 48px; border-radius: var(--radius-lg); background: #d1fae5; color: #047857; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <span class="badge badge-candidat" style="font-size: 0.75rem;">
+                        {{ cert.reference|default:"CERT-OFFICIEL" }}
+                    </span>
+                </div>
+
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+                    {{ cert.titre }}
+                </h2>
+
+                <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5;">
+                    <p><strong>Formation :</strong> {{ cert.inscription.formation.titre }}</p>
+                    <p><strong>Formateur agréé :</strong> {{ cert.inscription.formation.formateur.prenom }} {{ cert.inscription.formation.formateur.nom }}</p>
+                    <p><strong>Date d'obtention :</strong> {{ cert.dateObtention|date:"d F Y" }}</p>
+                </div>
+            </div>
+
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.8rem; color: #047857; font-weight: 600;">
+                    <i class="fa-solid fa-circle-check"></i> Certificat Validé
+                </span>
+                {% if cert.fichier %}
+                <a href="{{ cert.fichier.url }}" target="_blank" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-download"></i> Télécharger
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <i class="fa-solid fa-award empty-state-icon" style="color: var(--text-light);"></i>
+            <p class="empty-state-text">Vous n'avez pas encore obtenu de certification.</p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                Suivez des formations sur HirePoint et validez vos compétences pour débloquer vos certificats officiels.
+            </p>
+            <a href="{% url 'formation:liste' %}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-graduation-cap"></i> Voir les formations certifiantes
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

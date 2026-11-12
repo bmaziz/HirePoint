@@ -1,4 +1,4 @@
-﻿from django import forms
+from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from .models import User, Role
@@ -235,13 +235,16 @@ class CandidatProfileForm(forms.ModelForm):
 
     class Meta:
         model = Candidat
-        fields = ['email', 'prenom', 'nom', 'telephone', 'adresse', 'bio']
+        fields = ['email', 'prenom', 'nom', 'telephone', 'adresse', 'niveauEtude', 'langues', 'bio', 'competences']
         widgets = {
             'prenom': forms.TextInput(attrs={'class': 'form-control'}),
             'nom': forms.TextInput(attrs={'class': 'form-control'}),
             'telephone': forms.TextInput(attrs={'class': 'form-control'}),
             'adresse': forms.TextInput(attrs={'class': 'form-control'}),
+            'niveauEtude': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Bac+5 Master Informatique'}),
+            'langues': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Français (natif), Anglais (C1)'}),
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'competences': forms.SelectMultiple(attrs={'class': 'form-control', 'style': 'height: 120px;'}),
         }
 
     def save(self, commit=True):
@@ -250,6 +253,7 @@ class CandidatProfileForm(forms.ModelForm):
         instance.last_name = instance.nom
         if commit:
             instance.save()
+            self.save_m2m()
         return instance
 
 

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Candidatures Reçues - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-users" style="color: var(--primary);"></i> Candidatures Reçues
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Consultez les profils et CVs des candidats ayant postulé, puis validez ou refusez les candidatures.
+            </p>
+        </div>
+        <a href="{% url 'entreprise:mes_offres' %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-briefcase"></i> Gérer mes offres
+        </a>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 220px;">
+                <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Filtrer par offre :</label>
+                <select name="offre" class="form-control">
+                    <option value="">Toutes mes offres</option>
+                    {% for o in mes_offres %}
+                    <option value="{{ o.id }}" {% if selected_offre_id == o.id|stringformat:"s" %}selected{% endif %}>{{ o.titre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Filtrer par statut :</label>
+                <select name="statut" class="form-control">
+                    <option value="">Tous les statuts</option>
+                    <option value="EN ATTENTE" {% if selected_statut == 'EN ATTENTE' %}selected{% endif %}>En attente</option>
+                    <option value="ACCEPTEE" {% if selected_statut == 'ACCEPTEE' %}selected{% endif %}>Acceptée</option>
+                    <option value="REFUSEE" {% if selected_statut == 'REFUSEE' %}selected{% endif %}>Refusée</option>
+                </select>
+            </div>
+
+            <div style="align-self: flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm" style="height: 42px;">
+                    <i class="fa-solid fa-filter"></i> Filtrer
+                </button>
+            </div>
+
+            {% if selected_offre_id or selected_statut %}
+            <div style="align-self: flex-end;">
+                <a href="{% url 'entreprise:candidatures_recues' %}" class="btn btn-ghost btn-sm" style="color: #dc2626; height: 42px; display: inline-flex; align-items: center;">
+                    Réinitialiser
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Table des candidatures -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        {% if candidatures %}
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Candidat</th>
+                        <th>Offre ciblée</th>
+                        <th>Date de candidature</th>
+                        <th>CV</th>
+                        <th>Statut</th>
+                        <th>Actions & Décision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in candidatures %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 700; color: var(--text-main);">
+                                {{ c.candidat.prenom }} {{ c.candidat.nom }}
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                {{ c.candidat.email }} &bull; {{ c.candidat.telephone }}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'offre:detail' c.offre.pk %}" style="font-weight: 600; color: var(--primary);">
+                                {{ c.offre.titre }}
+                            </a>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ c.offre.localisation }}</div>
+                        </td>
+                        <td>{{ c.dateCandidature|date:"d/m/Y" }}</td>
+                        <td>
+                            {% if c.cv_document %}
+                            <a href="{{ c.cv_document.url }}" target="_blank" class="badge badge-candidat" style="text-decoration: none;">
+                                <i class="fa-solid fa-file-pdf"></i> Voir le CV
+                            </a>
+                            {% else %}
+                            <span style="font-size: 0.8rem; color: var(--text-light);">Aucun CV</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if c.statut == 'ACCEPTEE' %}badge-status-accepted
+                                {% elif c.statut == 'REFUSEE' %}badge-status-refused
+                                {% else %}badge-status-waiting{% endif %}">
+                                {{ c.get_statut_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <a href="{% url 'entreprise:candidature_detail' c.pk %}" class="btn btn-secondary btn-sm" title="Consulter la fiche complète du candidat">
+                                    <i class="fa-solid fa-eye"></i> Profil
+                                </a>
+
+                                {% if c.statut == 'EN ATTENTE' %}
+                                <form method="POST" action="{% url 'entreprise:candidature_decision' c.pk %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="decision" value="ACCEPTER">
+                                    <button type="submit" class="btn btn-sm" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;" title="Accepter la candidature">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'entreprise:candidature_decision' c.pk %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="decision" value="REFUSER">
+                                    <button type="submit" class="btn btn-sm" style="background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;" title="Refuser la candidature">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-inbox empty-state-icon"></i>
+            <p class="empty-state-text">Aucune candidature reçue correspondant aux critères.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

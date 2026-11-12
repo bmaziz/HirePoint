@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ offre.titre }} - {{ offre.entreprise.nomEntreprise }} - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <!-- Fil d'ariane -->
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'offre:liste' %}" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Toutes les offres
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Colonne Principale : Fiche du poste -->
+        <div>
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <span class="badge badge-entreprise">{{ offre.typeContrat }}</span>
+                    <span class="badge" style="background: #f1f5f9; color: var(--text-muted);">
+                        <i class="fa-solid fa-location-dot"></i> {{ offre.localisation }}
+                    </span>
+                    <span class="badge" style="background: #f1f5f9; color: var(--text-muted);">
+                        <i class="fa-solid fa-briefcase"></i> {{ offre.niveauExperience }}
+                    </span>
+                    {% if offre.salaire %}
+                    <span class="badge" style="background: #ecfdf5; color: #047857;">
+                        <i class="fa-solid fa-euro-sign"></i> {{ offre.salaire|floatformat:0 }} € brut / an
+                    </span>
+                    {% endif %}
+                </div>
+
+                <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+                    {{ offre.titre }}
+                </h1>
+
+                <div style="font-size: 1.05rem; font-weight: 600; color: var(--primary); margin-bottom: 1.5rem;">
+                    <i class="fa-regular fa-building"></i> {{ offre.entreprise.nomEntreprise }}
+                </div>
+
+                <div style="padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                    <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);">
+                        Description du poste & Missions
+                    </h2>
+                    <div style="line-height: 1.8; color: var(--text-main); white-space: pre-line; font-size: 0.98rem;">
+                        {{ offre.description }}
+                    </div>
+                </div>
+
+                {% if offre.competences.all %}
+                <div style="padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-main);">
+                        Compétences et technologies requises
+                    </h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% for comp in offre.competences.all %}
+                        <span class="badge" style="background: #eef2ff; color: var(--primary); font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+                            <i class="fa-solid fa-check"></i> {{ comp.nom }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Colonne Latérale : Actions & Infos Entreprise -->
+        <div>
+            <!-- Carte Postuler -->
+            <div class="card" style="margin-bottom: 1.5rem; border-top: 4px solid var(--primary);">
+                <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 1rem;">
+                    Postuler à cette opportunité
+                </h3>
+
+                {% if user.is_authenticated %}
+                    {% if user.is_candidat %}
+                        {% if candidature_existante %}
+                            <div style="padding: 1rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-md); margin-bottom: 1rem;">
+                                <div style="font-weight: 700; color: #1e40af; font-size: 0.95rem; margin-bottom: 0.25rem;">
+                                    <i class="fa-solid fa-circle-check"></i> Candidature déjà envoyée
+                                </div>
+                                <div style="font-size: 0.85rem; color: #1d4ed8;">
+                                    Envoyée le {{ candidature_existante.dateCandidature|date:"d/m/Y" }}<br>
+                                    Statut actuel : <strong>{{ candidature_existante.get_statut_display }}</strong>
+                                </div>
+                            </div>
+                            <a href="{% url 'candidat:mes_candidatures' %}" class="btn btn-secondary" style="width: 100%;">
+                                Suivre mes candidatures
+                            </a>
+                        {% elif offre.statut == 'ACTIVE' %}
+                            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                                Transmettez votre CV et lettre de motivation directement au recruteur.
+                            </p>
+                            <a href="{% url 'offre:postuler' offre.pk %}" class="btn btn-primary btn-lg" style="width: 100%;">
+                                <i class="fa-solid fa-paper-plane"></i> Postuler maintenant
+                            </a>
+                        {% else %}
+                            <div class="alert alert-warning" style="margin-bottom: 0;">
+                                Cette offre d'emploi est clôturée et n'accepte plus de nouvelles candidatures.
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">
+                            Vous êtes actuellement connecté sous le compte <strong>{{ user.display_name }}</strong> ({{ user.get_role_display }}). Seuls les comptes Candidat peuvent postuler aux offres.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                        Créez un compte candidat ou connectez-vous pour postuler en un clic.
+                    </p>
+                    <a href="{% url 'login' %}?next={% url 'offre:postuler' offre.pk %}" class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Se connecter pour postuler
+                    </a>
+                    <a href="{% url 'register' %}?role=candidat" class="btn btn-secondary" style="width: 100%;">
+                        Créer un compte candidat
+                    </a>
+                {% endif %}
+
+                <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-muted);">
+                    <div><i class="fa-regular fa-calendar"></i> Date limite : {{ offre.dateExpiration|date:"d F Y" }}</div>
+                    <div style="margin-top: 0.25rem;"><i class="fa-solid fa-eye"></i> Statut : {{ offre.statut }}</div>
+                </div>
+            </div>
+
+            <!-- Fiche Entreprise -->
+            <div class="card">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">
+                    <i class="fa-solid fa-building" style="color: var(--primary);"></i> À propos de l'entreprise
+                </h3>
+                <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-main);">
+                    {{ offre.entreprise.nomEntreprise }}
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; margin-bottom: 0.75rem;">
+                    Secteur : {{ offre.entreprise.secteur }} &bull; {{ offre.entreprise.adresse }}
+                </div>
+                {% if offre.entreprise.description %}
+                <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
+                    {{ offre.entreprise.description }}
+                </p>
+                {% endif %}
+                {% if offre.entreprise.siteWeb %}
+                <a href="{{ offre.entreprise.siteWeb }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="width: 100%;">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Visiter le site web
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

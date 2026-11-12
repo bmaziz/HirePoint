@@ -1,4 +1,4 @@
-﻿from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
@@ -215,6 +215,11 @@ def dashboard_view(request):
             'total_offres': Offre.objects.count(),
             'total_formations': Formation.objects.count(),
             'total_candidatures': Candidature.objects.count(),
+            'total_certifications': Certification.objects.count(),
+            'recent_users': User.objects.order_by('-date_joined')[:6],
+            'recent_notifications': Notification.objects.order_by('-dateCreation')[:6],
+            'recent_offres_admin': Offre.objects.select_related('entreprise').order_by('-datePublication')[:5],
+            'recent_formations_admin': Formation.objects.select_related('formateur').order_by('-dateDebut')[:5],
         })
 
     return render(request, 'user/dashboard.html', context)

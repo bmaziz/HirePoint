@@ -7,6 +7,8 @@ class Candidat(User):
     prenom = models.CharField(max_length=100)
     telephone = models.CharField(max_length=20)
     adresse = models.CharField(max_length=255)
+    niveauEtude = models.CharField(max_length=100, blank=True, null=True, verbose_name="Niveau d'études")
+    langues = models.CharField(max_length=255, blank=True, null=True, verbose_name="Langues maîtrisées")
     bio = models.TextField(blank=True, null=True)
     competences = models.ManyToManyField(
         'competence.Competence',

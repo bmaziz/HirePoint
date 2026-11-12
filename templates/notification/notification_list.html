@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Notifications - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container-medium" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-bell" style="color: var(--accent-amber);"></i> Notifications
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Restez informé des réponses à vos candidatures, des nouvelles inscriptions et événements clés.
+            </p>
+        </div>
+
+        {% if unread_count > 0 %}
+        <form method="POST" action="{% url 'notification:tout_marquer_lu' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-check-double"></i> Tout marquer comme lu
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Filtres -->
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+        <a href="{% url 'notification:liste' %}" class="badge {% if not filtre %}badge-candidat{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            Toutes
+        </a>
+        <a href="{% url 'notification:liste' %}?filtre=non-lues" class="badge {% if filtre == 'non-lues' %}badge-candidat{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            Non lues ({{ unread_count }})
+        </a>
+        <a href="{% url 'notification:liste' %}?filtre=lues" class="badge {% if filtre == 'lues' %}badge-candidat{% else %}badge-secondary{% endif %}" style="padding: 0.5rem 1rem; text-decoration: none;">
+            Lues
+        </a>
+    </div>
+
+    <!-- Liste des notifications -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        {% if notifications %}
+        <div style="display: flex; flex-direction: column;">
+            {% for notif in notifications %}
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; background: {% if not notif.lue %}#f0fdf4{% else %}#ffffff{% endif %};">
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 40px; height: 40px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+                        {% if notif.type == 'CANDIDATURE' %}background: #dbeafe; color: #1d4ed8;
+                        {% elif notif.type == 'FORMATION' %}background: #ede9fe; color: #6d28d9;
+                        {% elif notif.type == 'CERTIFICATION' %}background: #d1fae5; color: #047857;
+                        {% else %}background: #f1f5f9; color: var(--text-muted);{% endif %}">
+                        {% if notif.type == 'CANDIDATURE' %}<i class="fa-solid fa-paper-plane"></i>
+                        {% elif notif.type == 'FORMATION' %}<i class="fa-solid fa-graduation-cap"></i>
+                        {% elif notif.type == 'CERTIFICATION' %}<i class="fa-solid fa-award"></i>
+                        {% else %}<i class="fa-solid fa-bell"></i>{% endif %}
+                    </div>
+                    <div>
+                        <div style="font-size: 0.95rem; color: var(--text-main); line-height: 1.5; font-weight: {% if not notif.lue %}700{% else %}400{% endif %};">
+                            {{ notif.message }}
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+                            <i class="fa-regular fa-clock"></i> {{ notif.dateCreation|date:"d F Y à H:i" }} &bull; Type : {{ notif.type }}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    {% if not notif.lue %}
+                    <a href="{% url 'notification:marquer_lue' notif.pk %}" class="btn btn-ghost btn-sm" title="Marquer comme lue" style="color: var(--primary);">
+                        <i class="fa-solid fa-check"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-regular fa-bell-slash empty-state-icon"></i>
+            <p class="empty-state-text">Vous n'avez aucune notification.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

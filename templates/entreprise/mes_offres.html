@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Offres d'emploi - HirePoint{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 1rem; padding-bottom: 2.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);">
+                <i class="fa-solid fa-briefcase" style="color: var(--accent-amber);"></i> Mes Offres d'Emploi
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Gérez vos annonces de recrutement, publiez de nouvelles opportunités et consultez les candidatures associées.
+            </p>
+        </div>
+        <a href="{% url 'entreprise:offre_create' %}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Créer une offre
+        </a>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+        <form method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher par titre, localisation...">
+            </div>
+            <div>
+                <select name="statut" class="form-control">
+                    <option value="">Tous les statuts</option>
+                    <option value="ACTIVE" {% if statut_filter == 'ACTIVE' %}selected{% endif %}>Active</option>
+                    <option value="CLOTUREE" {% if statut_filter == 'CLOTUREE' %}selected{% endif %}>Clôturée</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+            {% if q or statut_filter %}
+            <a href="{% url 'entreprise:mes_offres' %}" class="btn btn-ghost btn-sm" style="color: #dc2626;">Réinitialiser</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Table des offres -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        {% if offres %}
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Titre de l'offre</th>
+                        <th>Type de contrat</th>
+                        <th>Localisation</th>
+                        <th>Date de publication</th>
+                        <th>Expiration</th>
+                        <th>Candidatures</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in offres %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'offre:detail' o.pk %}" style="font-weight: 700; color: var(--text-main);">
+                                {{ o.titre }}
+                            </a>
+                            {% if o.salaire %}
+                            <div style="font-size: 0.8rem; color: #047857;">{{ o.salaire|floatformat:0 }} € / an</div>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge badge-entreprise">{{ o.typeContrat }}</span></td>
+                        <td>{{ o.localisation }}</td>
+                        <td>{{ o.datePublication|date:"d/m/Y" }}</td>
+                        <td>{{ o.dateExpiration|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'entreprise:candidatures_recues' %}?offre={{ o.id }}" class="badge badge-candidat" style="text-decoration: none;">
+                                <i class="fa-solid fa-users"></i> {{ o.candidats_count }} candidat{{ o.candidats_count|pluralize }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge {% if o.statut == 'ACTIVE' %}badge-status-accepted{% else %}badge-status-refused{% endif %}">
+                                {{ o.statut }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.4rem;">
+                                <a href="{% url 'offre:detail' o.pk %}" class="btn btn-ghost btn-sm" title="Voir l'annonce publique">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a href="{% url 'entreprise:offre_update' o.pk %}" class="btn btn-secondary btn-sm" title="Modifier">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'entreprise:offre_delete' o.pk %}" class="btn btn-ghost btn-sm" style="color: #dc2626;" title="Supprimer">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-briefcase empty-state-icon"></i>
+            <p class="empty-state-text">Vous n'avez pas encore publié d'offre d'emploi.</p>
+            <a href="{% url 'entreprise:offre_create' %}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> Publier votre première offre
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
