@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.utils import timezone
 
 class Offre(models.Model):
     titre = models.CharField(max_length=255)
@@ -25,6 +25,12 @@ class Offre(models.Model):
     class Meta:
         verbose_name = "Offre d'emploi"
         verbose_name_plural = "Offres d'emploi"
+    def save(self, *args, **kwargs):
+        if self.dateExpiration and self.dateExpiration < timezone.localdate():
+            self.statut = 'EXPIREE'
+        elif self.statut == 'EXPIREE':
+            self.statut = 'ACTIVE'
 
+        super().save(*args, **kwargs)
     def __str__(self):
         return f"{self.titre} - {self.entreprise.nomEntreprise}"

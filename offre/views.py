@@ -6,6 +6,7 @@ from offre.models import Offre
 from .forms import OffreForm
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
+from django.utils import timezone
 
 
 @login_required
@@ -49,17 +50,30 @@ def creer_offre_view(request):
     )
 
 
+
 @login_required
 def mes_offres_view(request):
     if not request.user.is_entreprise:
-        raise PermissionDenied("Seules les entreprises peuvent consulter leurs offres.")
+        raise PermissionDenied(
+            "Seules les entreprises peuvent consulter leurs offres."
+        )
 
     entreprise = getattr(request.user, 'entreprise', None)
 
     if entreprise is None:
-        messages.error(request, "Votre profil entreprise n'est pas configuré.")
+        messages.error(
+            request,
+            "Votre profil entreprise n'est pas configuré."
+        )
         return redirect('dashboard')
 
+    # Actualiser le statut des offres dont la date d'expiration est passée
+    Offre.objects.filter(
+        dateExpiration__lt=timezone.localdate(),
+        statut='ACTIVE'
+    ).update(statut='EXPIREE')
+
+    # Récupérer les offres de l'entreprise connectée
     offres = Offre.objects.filter(
         entreprise=entreprise
     ).order_by('-datePublication')
