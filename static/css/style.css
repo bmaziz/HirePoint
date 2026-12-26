@@ -176,16 +176,20 @@ main.main-content {
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.35rem;
   list-style: none;
 }
 
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.65rem;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: all var(--transition-fast);
 }
 
@@ -476,6 +480,18 @@ main.main-content {
 .badge-status-refused {
   background: #fee2e2;
   color: #991b1b;
+}
+
+.badge-secondary {
+  background: #f1f5f9;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  transition: all var(--transition-fast);
+}
+
+.badge-secondary:hover {
+  background: #e2e8f0;
+  color: var(--text-main);
 }
 
 /* ==========================================================================
@@ -1405,5 +1421,188 @@ main.main-content {
 
   .profile-details-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Page Headers, Filters, Grids & AI Recommendation Components
+   ========================================================================== */
+.nav-notif-btn {
+  position: relative;
+  padding: 0.45rem 0.7rem;
+  font-size: 1.1rem;
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+}
+
+.nav-notif-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: var(--radius-full);
+  min-width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-header-center {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 2rem auto;
+}
+
+.page-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.page-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-top: 0.35rem;
+}
+
+.filter-card {
+  margin-bottom: 2rem;
+  padding: 1.35rem 1.5rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+}
+
+.filter-card .form-group {
+  margin-bottom: 0;
+}
+
+.filter-grid-offres {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.filter-grid-formations {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.detail-layout-2col {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.recommandation-layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.formation-grid,
+.certif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1.5rem;
+}
+
+.offer-card {
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+}
+
+.offer-card:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-2px);
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: var(--radius-full);
+  margin-top: 0.35rem;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.4s ease;
+}
+
+@media (max-width: 1080px) {
+  .nav-menu {
+    display: none;
+  }
+
+  .mobile-toggle {
+    display: block;
+  }
+
+  .mobile-nav-open .nav-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+  }
+
+  .filter-grid-offres,
+  .filter-grid-formations {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .detail-layout-2col,
+  .recommandation-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .filter-grid-offres,
+  .filter-grid-formations {
+    grid-template-columns: 1fr;
+  }
+
+  .formation-grid,
+  .certif-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1.35rem;
   }
 }

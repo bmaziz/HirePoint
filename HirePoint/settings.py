@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'inscription',
     'competence',
     'certification',
+    'recommandation',
 ]
 
 AUTH_USER_MODEL = 'user.User'

@@ -11,6 +11,7 @@ urlpatterns = [
     path('offres/', include('offre.urls')),
     path('formations/', include('formation.urls')),
     path('notifications/', include('notification.urls')),
+    path('recommandation/', include('recommandation.urls')),
     path('', include('user.urls')),
 ]
 

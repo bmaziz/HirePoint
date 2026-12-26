@@ -45,6 +45,7 @@
                 
                 {% if user.is_authenticated %}
                     {% if user.is_candidat %}
+                    <li><a href="{% url 'recommandation:index' %}" class="nav-link {% if request.resolver_match.app_name == 'recommandation' %}active{% endif %}"><i class="fa-solid fa-wand-magic-sparkles"></i> Recommandations IA</a></li>
                     <li><a href="{% url 'candidat:mes_candidatures' %}" class="nav-link {% if request.resolver_match.url_name == 'mes_candidatures' %}active{% endif %}"><i class="fa-solid fa-paper-plane"></i> Candidatures</a></li>
                     <li><a href="{% url 'candidat:mes_formations' %}" class="nav-link {% if request.resolver_match.url_name == 'mes_formations' %}active{% endif %}"><i class="fa-solid fa-book"></i> Mes Formations</a></li>
                     <li><a href="{% url 'candidat:mes_certifications' %}" class="nav-link {% if request.resolver_match.url_name == 'mes_certifications' %}active{% endif %}"><i class="fa-solid fa-award"></i> Certifications</a></li>
@@ -63,10 +64,10 @@
             <div class="nav-actions" style="display: flex; align-items: center; gap: 0.75rem;">
                 {% if user.is_authenticated %}
                     <!-- Bouton Notifications avec badge -->
-                    <a href="{% url 'notification:liste' %}" class="btn btn-ghost" style="position: relative; padding: 0.5rem 0.75rem; font-size: 1.15rem; color: var(--text-main);" title="Notifications">
+                    <a href="{% url 'notification:liste' %}" class="btn btn-ghost nav-notif-btn" title="Notifications">
                         <i class="fa-solid fa-bell"></i>
                         {% if unread_notifications_count > 0 %}
-                        <span style="position: absolute; top: 2px; right: 2px; background: #dc2626; color: #ffffff; font-size: 0.7rem; font-weight: 800; border-radius: 9999px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 0 4px rgba(220, 38, 38, 0.6);">
+                        <span class="nav-notif-badge">
                             {{ unread_notifications_count }}
                         </span>
                         {% endif %}
@@ -146,6 +147,9 @@
                             {% elif user.is_candidat %}
                             <a href="{% url 'dashboard' %}" class="dropdown-item">
                                 <i class="fa-solid fa-gauge-high"></i> Tableau de bord
+                            </a>
+                            <a href="{% url 'recommandation:index' %}" class="dropdown-item">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Recommandations IA
                             </a>
                             <a href="{% url 'candidat:mes_candidatures' %}" class="dropdown-item">
                                 <i class="fa-solid fa-paper-plane"></i> Mes Candidatures

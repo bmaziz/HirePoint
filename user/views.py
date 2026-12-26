@@ -26,6 +26,7 @@ from formateur.models import Formateur
 from candidature.models import Candidature
 from inscription.models import Inscription
 from certification.models import Certification
+from notification.models import Notification
 
 
 def home_view(request):
